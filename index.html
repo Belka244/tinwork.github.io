@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Работа в России — поиск вакансий</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{background:#f7f7f8;color:#1a1a1a}
+header{background:#fff;border-bottom:1px solid #e5e5e5;padding:12px 0;position:sticky;top:0;z-index:100}
+.container{max-width:1200px;margin:0 auto;padding:0 20px}
+.header-inner{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:800;color:#b39e15;letter-spacing:-.5px;text-decoration:none}
+.search-bar{flex:1;display:flex;background:#fff;border:2px solid #b39e15;border-radius:8px;overflow:hidden;min-width:200px}
+.search-bar input{flex:1;padding:10px 14px;border:none;outline:none;font-size:15px;min-width:0}
+.search-bar button{background:#b39e15;color:#fff;border:none;padding:0 24px;font-weight:600;font-size:15px;cursor:pointer;transition:.2s;white-space:nowrap}
+.search-bar button:hover{background:#9a8712}
+.header-nav{display:flex;gap:20px;font-size:14px;font-weight:500;align-items:center}
+.header-nav a{color:#333;text-decoration:none;transition:.2s;cursor:pointer;white-space:nowrap}
+.header-nav a:hover{color:#b39e15}
+.bell{position:relative;font-size:20px;cursor:pointer;user-select:none}
+.bell-count{position:absolute;top:-6px;right:-10px;background:#c62828;color:#fff;border-radius:50%;font-size:11px;padding:2px 6px;font-weight:700;display:none}
+.bell-count.show{display:inline-block}
+main{display:grid;grid-template-columns:280px 1fr;gap:24px;margin-top:28px;margin-bottom:60px}
+aside{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.04);height:fit-content;position:sticky;top:80px}
+.filter-toggle{display:none;background:#fff;border:1px solid #b39e15;color:#b39e15;font-weight:600;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:14px;width:100%;margin-bottom:12px;transition:.2s}
+.filter-toggle:hover{background:#b39e15;color:#fff}
+.filters-body{display:block}
+aside h3{font-size:17px;margin-bottom:14px;color:#1a1a1a}
+.filter-group{margin-bottom:18px}
+.filter-group label{display:flex;align-items:center;gap:10px;font-size:14px;color:#444;margin-bottom:10px;cursor:pointer}
+.filter-group input[type="checkbox"]{accent-color:#b39e15;width:16px;height:16px}
+.vacancies h2{font-size:22px;margin-bottom:18px}
+.vacancy-card{background:#fff;border-radius:12px;padding:22px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.04);transition:.2s;cursor:pointer;border:1px solid transparent}
+.vacancy-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.08);border-color:#b39e15}
+.vacancy-title{font-size:19px;font-weight:700;color:#1a1a1a;margin-bottom:6px}
+.vacancy-salary{font-size:16px;font-weight:600;color:#1a1a1a;margin-bottom:10px}
+.vacancy-company{font-size:14px;color:#666;margin-bottom:10px}
+.vacancy-desc{font-size:14px;color:#555;line-height:1.5;margin-bottom:12px}
+.vacancy-tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{background:#f0f0f2;color:#444;font-size:12px;padding:5px 10px;border-radius:6px;font-weight:500}
+.load-more{display:block;margin:24px auto 0;background:#fff;border:1px solid #b39e15;color:#b39e15;font-weight:600;padding:12px 32px;border-radius:8px;cursor:pointer;font-size:15px;transition:.2s}
+.load-more:hover{background:#b39e15;color:#fff}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+.modal-overlay.active{display:flex}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:480px;padding:28px;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.2);animation:fadeIn .2s ease;max-height:90vh;overflow-y:auto}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.modal-close{position:absolute;top:16px;right:16px;background:none;border:none;font-size:22px;color:#888;cursor:pointer;line-height:1}
+.modal-close:hover{color:#b39e15}
+.modal h2{font-size:22px;margin-bottom:18px;color:#1a1a1a}
+.modal form{display:flex;flex-direction:column;gap:14px}
+.modal input,.modal textarea,.modal select{width:100%;padding:12px 14px;border:1px solid #d9d9d9;border-radius:8px;font-size:14px;outline:none;transition:.2s;font-family:inherit}
+.modal input:focus,.modal textarea:focus,.modal select:focus{border-color:#b39e15;box-shadow:0 0 0 2px rgba(179,158,21,.15)}
+.modal textarea{resize:vertical;min-height:100px}
+.modal button[type="submit"]{background:#b39e15;color:#fff;border:none;padding:13px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;transition:.2s;margin-top:4px}
+.modal button[type="submit"]:hover{background:#9a8712}
+.modal-switch{margin-top:14px;font-size:14px;color:#666;text-align:center}
+.modal-switch a{color:#b39e15;text-decoration:none;font-weight:500;cursor:pointer}
+.modal-switch a:hover{text-decoration:underline}
+.employer-link{display:block;margin-top:12px;text-align:center;font-size:14px;color:#b39e15;font-weight:600;cursor:pointer;text-decoration:none}
+.employer-link:hover{text-decoration:underline}
+.toast{position:fixed;bottom:24px;right:24px;background:#1a1a1a;color:#fff;padding:14px 20px;border-radius:10px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none;z-index:300}
+.toast.show{opacity:1;transform:translateY(0)}
+.admin-modal{max-width:720px}
+.admin-tabs{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.admin-tab{flex:1;min-width:140px;padding:10px;text-align:center;background:#f5f5f5;border:1px solid #ddd;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;color:#444;transition:.2s}
+.admin-tab.active{background:#b39e15;color:#fff;border-color:#b39e15}
+.admin-section{display:none}
+.admin-section.active{display:block}
+.admin-card{background:#fafafa;border:1px solid #e5e5e5;border-radius:12px;padding:18px;margin-bottom:14px}
+.admin-card h4{font-size:16px;margin-bottom:10px;color:#1a1a1a}
+.admin-row{font-size:14px;color:#444;margin-bottom:6px;line-height:1.4}
+.admin-row strong{color:#222}
+.admin-status{margin-top:12px;font-size:14px;font-weight:600}
+.admin-status.pending{color:#b39e15}
+.admin-status.approved{color:#2e7d32}
+.admin-status.rejected{color:#c62828}
+.admin-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn-approve,.btn-reject,.btn-respond,.btn-delete{flex:1;min-width:100px;padding:10px;border-radius:8px;border:none;font-size:14px;font-weight:600;cursor:pointer;transition:.2s}
+.btn-approve{background:#2e7d32;color:#fff}
+.btn-approve:hover:not(:disabled){background:#256428}
+.btn-reject{background:#c62828;color:#fff}
+.btn-reject:hover:not(:disabled){background:#a51f1f}
+.btn-respond{background:#b39e15;color:#fff}
+.btn-respond:hover:not(:disabled){background:#9a8712}
+.btn-delete{background:#555;color:#fff}
+.btn-delete:hover:not(:disabled){background:#333}
+.btn-approve:disabled,.btn-reject:disabled,.btn-respond:disabled,.btn-delete:disabled{opacity:.5;cursor:not-allowed}
+.vacancy-detail-modal{max-width:640px}
+.detail-title{font-size:24px;font-weight:700;margin-bottom:8px;color:#1a1a1a}
+.detail-salary{font-size:20px;font-weight:700;color:#b39e15;margin-bottom:12px}
+.detail-row{font-size:14px;color:#444;margin-bottom:8px;line-height:1.5}
+.detail-row strong{color:#222}
+.detail-section{margin-top:18px;padding-top:16px;border-top:1px solid #eee}
+.detail-section h3{font-size:16px;margin-bottom:10px;color:#1a1a1a}
+.detail-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.resume-card{background:#fafafa;border:1px solid #e5e5e5;border-radius:12px;padding:18px;margin-bottom:14px}
+.resume-card h4{font-size:18px;margin-bottom:10px}
+.resume-row{font-size:14px;color:#444;margin-bottom:6px}
+.resume-row strong{color:#222}
+.empty-state{font-size:14px;color:#666;padding:20px 0;text-align:center}
+.approved-toggle{background:#fff;border:1px solid #b39e15;color:#b39e15;font-weight:600;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:14px;width:100%;margin-bottom:12px;transition:.2s}
+.approved-toggle:hover{background:#b39e15;color:#fff}
+.approved-list{display:none}
+.approved-list.open{display:block}
+.notification-item{background:#fafafa;border:1px solid #e5e5e5;border-radius:10px;padding:14px;margin-bottom:10px;cursor:pointer}
+.notification-item:hover{border-color:#b39e15}
+.notification-text{font-size:14px;color:#333;line-height:1.4}
+.notification-time{font-size:12px;color:#888;margin-top:4px}
+.notification-to{font-size:12px;color:#b39e15;font-weight:600;margin-bottom:4px}
+.log-item{background:#fafafa;border-left:3px solid #b39e15;border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.log-action{font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:4px}
+.log-details{font-size:13px;color:#444;line-height:1.4}
+.log-time{font-size:12px;color:#888;margin-top:4px}
+.reset-btn{background:#fff;border:1px solid #c62828;color:#c62828;font-weight:600;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;margin-bottom:14px;transition:.2s}
+.reset-btn:hover{background:#c62828;color:#fff}
+@media (max-width:900px){
+main{grid-template-columns:1fr}
+.header-inner{gap:12px}
+.header-nav{display:flex;flex-wrap:wrap;gap:12px;width:100%;justify-content:flex-end}
+.logo{font-size:22px}
+.search-bar{order:3;flex-basis:100%}
+aside{position:static;padding:16px}
+.filter-toggle{display:block}
+.filters-body{display:none}
+.filters-body.open{display:block}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="container header-inner">
+<a href="#" class="logo">tinwork</a>
+<div class="search-bar">
+<input type="text" id="searchInput" placeholder="Профессия, должность или компания">
+<button onclick="filterVacancies()">Найти</button>
+</div>
+<nav class="header-nav" id="headerNav"><a onclick="openModal('loginModal')">Войти</a></nav>
+</div>
+</header>
+<div class="container">
+<main>
+<aside>
+<button class="filter-toggle" onclick="toggleFilters()">Фильтры</button>
+<div class="filters-body" id="filtersBody">
+<h3>Условия работы</h3>
+<div class="filter-group">
+<label><input type="checkbox" id="filterRemote" onchange="filterVacancies()"> Удалённая работа</label>
+<label><input type="checkbox" id="filterNoExp" onchange="filterVacancies()"> Без опыта</label>
+<label><input type="checkbox" id="filterFullTime" onchange="filterVacancies()"> Полная занятость</label>
+<label><input type="checkbox" id="filterFlexible" onchange="filterVacancies()"> Гибкий график</label>
+</div>
+<h3>Город</h3>
+<div class="filter-group">
+<label><input type="checkbox" id="filterMoscow" onchange="filterVacancies()"> Москва</label>
+<label><input type="checkbox" id="filterSpb" onchange="filterVacancies()"> Санкт-Петербург</label>
+<label><input type="checkbox" id="filterKazan" onchange="filterVacancies()"> Казань</label>
+<label><input type="checkbox" id="filterNovosibirsk" onchange="filterVacancies()"> Новосибирск</label>
+</div>
+</div>
+</aside>
+<section class="vacancies">
+<h2 id="vacanciesTitle">Найдено вакансий: 4</h2>
+<div id="vacancyList"></div>
+<button class="load-more" onclick="showToast('В демо-версии доступно только 4 вакансии')">Показать ещё</button>
+</section>
+</main>
+</div>
+
+<div class="modal-overlay" id="loginModal">
+<div class="modal">
+<button class="modal-close" onclick="closeModal('loginModal')">×</button>
+<h2>Вход в аккаунт</h2>
+<form onsubmit="handleLogin(event)">
+<input type="email" id="loginEmail" placeholder="Email" required>
+<input type="password" id="loginPassword" placeholder="Пароль" required>
+<button type="submit">Войти</button>
+</form>
+<a class="employer-link" onclick="closeModal('loginModal');openModal('employerLoginModal')">Войти как работодатель</a>
+</div>
+</div>
+
+<div class="modal-overlay" id="employerLoginModal">
+<div class="modal">
+<button class="modal-close" onclick="closeModal('employerLoginModal')">×</button>
+<h2>Подтверждение компании</h2>
+<form onsubmit="handleEmployerLogin(event)">
+<input type="text" id="employerCompany" placeholder="Название компании" required>
+<input type="text" id="employerInn" placeholder="ИНН" required>
+<input type="text" id="employerOgrn" placeholder="ОГРН" required>
+<input type="text" id="employerAddress" placeholder="Юридический адрес" required>
+<input type="text" id="employerContactName" placeholder="Контактное лицо (ФИО)" required>
+<input type="text" id="employerContactPosition" placeholder="Должность" required>
+<input type="email" id="employerEmail" placeholder="Email компании" required>
+<input type="tel" id="employerPhone" placeholder="Телефон" required>
+<input type="password" id="employerPassword" placeholder="Пароль" required>
+<button type="submit">Подтвердить и войти</button>
+</form>
+</div>
+</div>
+
+<div class="modal-overlay" id="vacancyCreateModal">
+<div class="modal">
+<button class="modal-close" onclick="closeModal('vacancyCreateModal')">×</button>
+<h2>Новая вакансия</h2>
+<form onsubmit="handleVacancyCreate(event)">
+<input type="text" id="vacancyTitle" placeholder="Название вакансии" required>
+<input type="text" id="vacancyCompany" placeholder="Компания" required>
+<input type="number" id="vacancySalary" placeholder="Зарплата (₽)" min="0">
+<select id="vacancyCity" required>
+<option value="">Город</option>
+<option>Москва</option>
+<option>Санкт-Петербург</option>
+<option>Казань</option>
+<option>Новосибирск</option>
+</select>
+<textarea id="vacancyDesc" placeholder="Описание вакансии" required></textarea>
+<input type="text" id="vacancyContactName" placeholder="Контактное лицо" required>
+<input type="email" id="vacancyContactEmail" placeholder="Email для связи" required>
+<input type="tel" id="vacancyContactPhone" placeholder="Телефон для связи" required>
+<button type="submit">Отправить на модерацию</button>
+</form>
+</div>
+</div>
+
+<div class="modal-overlay" id="employerVacanciesModal">
+<div class="modal admin-modal">
+<button class="modal-close" onclick="closeModal('employerVacanciesModal')">×</button>
+<h2>Мои вакансии</h2>
+<div id="employerVacanciesList"></div>
+</div>
+</div>
+
+<div class="modal-overlay" id="resumeModal">
+<div class="modal">
+<button class="modal-close" onclick="closeModal('resumeModal')">×</button>
+<h2>Создать резюме</h2>
+<form onsubmit="handleResume(event)">
+<input type="text" id="resumeName" placeholder="ФИО" required>
+<input type="text" id="resumePosition" placeholder="Желаемая должность" required>
+<input type="number" id="resumeSalary" placeholder="Желаемая зарплата (₽)" min="0">
+<select id="resumeCity" required>
+<option value="">Выберите город</option>
+<option>Москва</option>
+<option>Санкт-Петербург</option>
+<option>Казань</option>
+<option>Новосибирск</option>
+</select>
+<input type="email" id="resumeEmail" placeholder="Email" required>
+<input type="tel" id="resumePhone" placeholder="Телефон" required>
+<textarea id="resumeAbout" placeholder="О себе, опыт работы, навыки..." required></textarea>
+<button type="submit">Отправить на модерацию</button>
+</form>
+<p class="modal-switch">Уже есть аккаунт? <a onclick="closeModal('resumeModal');openModal('loginModal')">Войти</a></p>
+</div>
+</div>
+
+<div class="modal-overlay" id="profileModal">
+<div class="modal">
+<button class="modal-close" onclick="closeModal('profileModal')">×</button>
+<h2>Мои резюме</h2>
+<div id="profileResumeContent"></div>
+</div>
+</div>
+
+<div class="modal-overlay" id="vacancyDetailModal">
+<div class="modal vacancy-detail-modal">
+<button class="modal-close" onclick="closeModal('vacancyDetailModal')">×</button>
+<div id="vacancyDetailContent"></div>
+</div>
+</div>
+
+<div class="modal-overlay" id="notificationsModal">
+<div class="modal">
+<button class="modal-close" onclick="closeModal('notificationsModal')">×</button>
+<h2>Уведомления</h2>
+<div id="notificationsContent"></div>
+</div>
+</div>
+
+<div class="modal-overlay" id="adminModal">
+<div class="modal admin-modal">
+<button class="modal-close" onclick="closeModal('adminModal')">×</button>
+<h2>Админ-панель</h2>
+<button class="reset-btn" onclick="resetDemoData()">Сбросить демо-данные</button>
+<div class="admin-tabs">
+<div class="admin-tab active" onclick="switchAdminTab(this,'adminVacancies')">Вакансии</div>
+<div class="admin-tab" onclick="switchAdminTab(this,'adminResumes')">Анкеты</div>
+<div class="admin-tab" onclick="switchAdminTab(this,'adminLog')">Журнал действий</div>
+</div>
+<div class="admin-section active" id="adminVacancies">
+<button class="approved-toggle" onclick="toggleApproved('approvedVacancies')">Показать уже одобренные</button>
+<div id="adminVacanciesList"></div>
+<div class="approved-list" id="approvedVacancies"></div>
+</div>
+<div class="admin-section" id="adminResumes">
+<button class="approved-toggle" onclick="toggleApproved('approvedResumes')">Показать уже одобренные</button>
+<div id="adminResumesList"></div>
+<div class="approved-list" id="approvedResumes"></div>
+</div>
+<div class="admin-section" id="adminLog">
+<div id="adminLogList"></div>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "tinwork_state_v5";
+
+const DEFAULT_VACANCIES = [
+  {
+    title: "Сборщик заказов в ПВЗ Озон",
+    salary: "от 50 000 ₽",
+    company: "ООО «Интернет Решения»",
+    desc: "Требуется ответственный работник, обучение на месте предоставляется.",
+    tags: ["Без опыта", "Очно", "Полная занятость", "Санкт-Петербург"],
+    criteria: { remote: false, noExp: true, fullTime: true, flexible: false, city: "Санкт-Петербург" },
+    employer: { name: "Иванов Иван Иванович", position: "Сборщик заказов", email: "ozonb2b@ozon.ru", phone: "8 800 555-89-82", address: "Дальневосточный проспект, 27к3, Санкт-Петербург, 193232", site: "https://yandex.ru/maps/-/CXhiUX5r" },
+    employerEmail: "ozonb2b@ozon.ru",
+    status: "approved"
+  },
+  {
+    title: "Промоутер",
+    salary: "от 30 000 ₽",
+    company: "Nekosay",
+    desc: "Раздача листовок",
+    tags: ["Без опыта", "Гибкий график", "Москва"],
+    criteria: { remote: false, noExp: true, fullTime: false, flexible: true, city: "Москва" },
+    employer: { name: "Сидорова Мария Петровна", position: "Промоутер", email: "nekosay@mail.ru", phone: "+7 (930) 700-04-69", address: "Никольская ул., 25", site: "not" },
+    employerEmail: "nekosay@mail.ru",
+    status: "approved"
+  },
+  {
+    title: "Бариста в кофейню",
+    salary: "от 80 000 ₽",
+    company: "Joja Coffee",
+    desc: "Обслуживание гостей, варка кофе, уборка.",
+    tags: ["Без опыта", "Требуется медкнижка", "Гибкий график", "Москва"],
+    criteria: { remote: false, noExp: true, fullTime: false, flexible: true, city: "Москва" },
+    employer: { name: "Козлов Алексей Викторович", position: "Бариста", email: "jojacoffee@mail.ru", phone: "+7 (495) 147-08-52", address: "Народная ул., 7", site: "joja-coffee.com" },
+    employerEmail: "jojacoffee@mail.ru",
+    status: "approved"
+  },
+  {
+    title: "Гардеробщик в ресторан",
+    salary: "от 70 000 ₽",
+    company: "The Бык",
+    desc: "Обслуживание гостей, вежливость и пунктуальность.",
+    tags: ["Без опыта", "Гибкий график", "Москва"],
+    criteria: { remote: false, noExp: true, fullTime: false, flexible: true, city: "Москва" },
+    employer: { name: "Межлумова Ирина Юльевна", position: "Гардеробщик", email: "thebull@mail.ru", phone: "+7 (495) 988-17-17", address: "Тверская ул., 18, корп. 1", site: "thebull.ru" },
+    employerEmail: "thebull@mail.ru",
+    status: "approved"
+  }
+];
+
+const DEFAULT_RESUMES = [];
+
+let savedResume = null;
+let currentUser = null;
+let isAdmin = false;
+let isEmployer = false;
+let adminTimer = null;
+let notifications = [];
+let adminLog = [];
+let vacancies = [];
+let resumes = [];
+let resumesByUser = {};
+let credentials = {};
+let vacanciesByEmployer = {};
+let currentEmployerCompany = "";
+
+function deepClone(o){ return JSON.parse(JSON.stringify(o)); }
+function nowTime(){ return new Date().toLocaleTimeString(); }
+
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw){
+      vacancies = deepClone(DEFAULT_VACANCIES);
+      resumes = [];
+      resumesByUser = {};
+      credentials = {};
+      vacanciesByEmployer = {};
+      notifications = [];
+      adminLog = [];
+      savedResume = null;
+      currentUser = null;
+      isAdmin = false;
+      isEmployer = false;
+      currentEmployerCompany = "";
+      saveState();
+      return;
+    }
+    const s = JSON.parse(raw);
+    vacancies = Array.isArray(s.vacancies) ? s.vacancies : deepClone(DEFAULT_VACANCIES);
+    resumes = Array.isArray(s.resumes) ? s.resumes : [];
+    resumesByUser = s.resumesByUser || {};
+    credentials = s.credentials || {};
+    vacanciesByEmployer = s.vacanciesByEmployer || {};
+    notifications = Array.isArray(s.notifications) ? s.notifications : [];
+    adminLog = Array.isArray(s.adminLog) ? s.adminLog : [];
+    currentUser = s.currentUser || null;
+    isAdmin = !!s.isAdmin;
+    isEmployer = !!s.isEmployer;
+    currentEmployerCompany = s.currentEmployerCompany || "";
+    savedResume = currentUser ? (resumesByUser[currentUser] || null) : null;
+  } catch (e){
+    console.error("load fail", e);
+    vacancies = deepClone(DEFAULT_VACANCIES);
+    resumes = [];
+    resumesByUser = {}; credentials = {}; vacanciesByEmployer = {};
+    notifications = []; adminLog = [];
+  }
+}
+
+function saveState(){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      vacancies, resumes, resumesByUser, credentials, vacanciesByEmployer,
+      notifications, adminLog, currentUser, isAdmin, isEmployer, currentEmployerCompany
+    }));
+  } catch (e){ console.error("save fail", e); }
+}
+
+function resetDemoData(){
+  if (!confirm("Сбросить все данные к демо-состоянию? Ваши вакансии и резюме будут удалены.")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+function pushNotification(to, type, text, extra){
+  if (!to) return;
+  notifications.push(Object.assign({ to, type, text, time: nowTime() }, extra || {}));
+  saveState();
+  updateBellCount();
+}
+
+function pushAdminLog(action, details){
+  adminLog.unshift({ action, details, time: nowTime() });
+  if (adminLog.length > 200) adminLog.length = 200;
+  saveState();
+}
+
+function notificationsFor(email){
+  if (!email) return [];
+  if (isAdmin) return notifications.slice().reverse();
+  return notifications.filter(n => n.to === email).slice().reverse();
+}
+
+function maskPhone(phone){
+  if (!phone) return "***";
+  let d = phone.replace(/\D/g, "");
+  if (d.length < 4) return "***";
+  return "+" + d.slice(0,1) + " (***) ***-**-" + d.slice(-2);
+}
+
+function toggleFilters(){ document.getElementById("filtersBody").classList.toggle("open"); }
+function toggleApproved(id){ document.getElementById(id).classList.toggle("open"); }
+function getApprovedVacancies(){ return vacancies.filter(v => v.status === "approved"); }
+
+function renderVacancies(list){
+  const box = document.getElementById("vacancyList");
+  box.innerHTML = "";
+  if (!list.length){
+    box.innerHTML = "<p style='color:#666;font-size:15px;'>Ничего не найдено. Попробуйте изменить запрос или фильтры.</p>";
+    document.getElementById("vacanciesTitle").textContent = "Найдено вакансий: 0";
+    return;
+  }
+  list.forEach(v => {
+    const card = document.createElement("div");
+    card.className = "vacancy-card";
+    card.onclick = () => openVacancyDetail(v);
+    card.innerHTML = `
+      <div class="vacancy-title">${v.title}</div>
+      <div class="vacancy-salary">${v.salary}</div>
+      <div class="vacancy-company">${v.company}</div>
+      <div class="vacancy-desc">${v.desc}</div>
+      <div class="vacancy-tags">${v.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+    `;
+    box.appendChild(card);
+  });
+  document.getElementById("vacanciesTitle").textContent = `Найдено вакансий: ${list.length}`;
+}
+
+function filterVacancies(){
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const wRemote = document.getElementById("filterRemote").checked;
+  const wNoExp = document.getElementById("filterNoExp").checked;
+  const wFull = document.getElementById("filterFullTime").checked;
+  const wFlex = document.getElementById("filterFlexible").checked;
+  const wMsk = document.getElementById("filterMoscow").checked;
+  const wSpb = document.getElementById("filterSpb").checked;
+  const wKzn = document.getElementById("filterKazan").checked;
+  const wNsk = document.getElementById("filterNovosibirsk").checked;
+
+  const filtered = getApprovedVacancies().filter(v => {
+    const ok = !q ||
+      v.title.toLowerCase().includes(q) ||
+      v.company.toLowerCase().includes(q) ||
+      v.desc.toLowerCase().includes(q) ||
+      v.tags.some(t => t.toLowerCase().includes(q));
+    if (!ok) return false;
+    if (wRemote && !v.criteria.remote) return false;
+    if (wNoExp && !v.criteria.noExp) return false;
+    if (wFull && !v.criteria.fullTime) return false;
+    if (wFlex && !v.criteria.flexible) return false;
+    const anyCity = wMsk || wSpb || wKzn || wNsk;
+    if (anyCity){
+      if (wMsk && v.criteria.city !== "Москва") return false;
+      if (wSpb && v.criteria.city !== "Санкт-Петербург") return false;
+      if (wKzn && v.criteria.city !== "Казань") return false;
+      if (wNsk && v.criteria.city !== "Новосибирск") return false;
+    }
+    return true;
+  });
+  renderVacancies(filtered);
+}
+
+function openVacancyDetail(v){
+  const box = document.getElementById("vacancyDetailContent");
+  const can = currentUser && !isEmployer && !isAdmin && savedResume && savedResume.status === "approved";
+  box.innerHTML = `
+    <div class="detail-title">${v.title}</div>
+    <div class="detail-salary">${v.salary}</div>
+    <div class="detail-row"><strong>Компания:</strong> ${v.company}</div>
+    <div class="detail-row"><strong>Город:</strong> ${v.criteria.city}</div>
+    <div class="detail-row"><strong>Описание:</strong> ${v.desc}</div>
+    <div class="detail-tags">${v.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+    <div class="detail-section">
+      <h3>Информация о работодателе</h3>
+      <div class="detail-row"><strong>Контактное лицо:</strong> ${v.employer.name}</div>
+      <div class="detail-row"><strong>Должность:</strong> ${v.employer.position}</div>
+      <div class="detail-row"><strong>Email:</strong> ${v.employer.email}</div>
+      <div class="detail-row"><strong>Телефон:</strong> ${maskPhone(v.employer.phone)}</div>
+      <div class="detail-row"><strong>Адрес:</strong> ${v.employer.address}</div>
+      <div class="detail-row"><strong>Сайт:</strong> ${v.employer.site}</div>
+    </div>
+    <div class="admin-actions">
+      <button class="btn-respond" ${can ? "" : "disabled"} onclick="respondToVacancy('${v.title.replace(/'/g, "\\'")}')">Откликнуться</button>
+    </div>
+  `;
+  openModal("vacancyDetailModal");
+}
+
+function respondToVacancy(title){
+  if (!savedResume){ showToast("Сначала создайте резюме"); return; }
+  const v = vacancies.find(x => x.title === title);
+  if (!v) return;
+  if (v.employerEmail){
+    pushNotification(v.employerEmail, "response", "На вашу вакансию «" + v.title + "» откликнулись. Резюме: " + savedResume.name, { resume: savedResume });
+  }
+  pushAdminLog("Отклик на вакансию", `«${v.title}» (${v.company}) — отклик от ${savedResume.name} (${savedResume.email})`);
+  if (currentUser){
+    pushNotification(currentUser, "responseSent", "Вы откликнулись на вакансию «" + v.title + "».", {});
+  }
+  showToast("Отклик отправлен работодателю!");
+  updateBellCount();
+}
+
+function renderProfileResume(){
+  const box = document.getElementById("profileResumeContent");
+  if (!savedResume){
+    box.innerHTML = "<p class='empty-state'>Вы ещё не создали резюме.</p>";
+    return;
+  }
+  box.innerHTML = `
+    <div class="resume-card">
+      <h4>${savedResume.name}</h4>
+      <div class="resume-row"><strong>Желаемая должность:</strong> ${savedResume.position}</div>
+      <div class="resume-row"><strong>Желаемая зарплата:</strong> ${savedResume.salary || "не указана"} ₽</div>
+      <div class="resume-row"><strong>Город:</strong> ${savedResume.city}</div>
+      <div class="resume-row"><strong>Email:</strong> ${savedResume.email}</div>
+      <div class="resume-row"><strong>Телефон:</strong> ${maskPhone(savedResume.phone)}</div>
+      <div class="resume-row"><strong>О себе:</strong> ${savedResume.about}</div>
+      <div class="resume-row"><strong>Статус:</strong> ${savedResume.status === "approved" ? "Одобрено" : savedResume.status === "rejected" ? "Отклонено" : "На модерации"}</div>
+    </div>
+  `;
+}
+
+function renderAdminVacancies(){
+  const pending = document.getElementById("adminVacanciesList");
+  const approved = document.getElementById("approvedVacancies");
+  pending.innerHTML = "";
+  approved.innerHTML = "";
+  if (!vacancies.length){
+    pending.innerHTML = "<p class='empty-state'>Вакансий пока нет.</p>";
+    return;
+  }
+  vacancies.forEach((v, i) => {
+    const card = document.createElement("div");
+    card.className = "admin-card";
+    const stText = v.status === "approved" ? "Одобрено" : v.status === "rejected" ? "Отклонено" : "На модерации";
+    const stClass = v.status === "approved" ? "approved" : v.status === "rejected" ? "rejected" : "pending";
+    card.innerHTML = `
+      <h4>${v.title}</h4>
+      <div class="admin-row"><strong>Компания:</strong> ${v.company}</div>
+      <div class="admin-row"><strong>Работодатель:</strong> ${v.employer.name}, ${v.employer.position}</div>
+      <div class="admin-row"><strong>Email:</strong> ${v.employer.email}</div>
+      <div class="admin-row"><strong>Телефон:</strong> ${v.employer.phone}</div>
+      <div class="admin-row"><strong>Город:</strong> ${v.criteria.city}</div>
+      <div class="admin-row"><strong>Адрес:</strong> ${v.employer.address}</div>
+      <div class="admin-row"><strong>Сайт:</strong> ${v.employer.site}</div>
+      <div class="admin-row"><strong>Зарплата:</strong> ${v.salary}</div>
+      <div class="admin-row"><strong>Описание:</strong> ${v.desc}</div>
+      <div class="admin-status ${stClass}">Статус: ${stText}</div>
+      <div class="admin-actions">
+        <button class="btn-approve" ${v.status !== "pending" ? "disabled" : ""} onclick="reviewVacancy(${i}, true)">Одобрить</button>
+        <button class="btn-reject" ${v.status !== "pending" ? "disabled" : ""} onclick="reviewVacancy(${i}, false)">Отклонить</button>
+        <button class="btn-delete" onclick="returnVacancyToModeration(${i})">Удалить</button>
+      </div>
+    `;
+    (v.status === "approved" ? approved : pending).appendChild(card);
+  });
+}
+
+function renderAdminResumes(){
+  const pending = document.getElementById("adminResumesList");
+  const approved = document.getElementById("approvedResumes");
+  pending.innerHTML = "";
+  approved.innerHTML = "";
+  const all = resumes.slice();
+  if (savedResume && !resumes.some(r => r.email === savedResume.email && r.name === savedResume.name)){
+    all.push(savedResume);
+  }
+  if (!all.length){
+    pending.innerHTML = "<p class='empty-state'>Анкет пока нет.</p>";
+    return;
+  }
+  all.forEach((r, i) => {
+    const card = document.createElement("div");
+    card.className = "admin-card";
+    const stText = r.status === "approved" ? "Одобрено" : r.status === "rejected" ? "Отклонено" : "На модерации";
+    const stClass = r.status === "approved" ? "approved" : r.status === "rejected" ? "rejected" : "pending";
+    card.innerHTML = `
+      <h4>${r.name}</h4>
+      <div class="admin-row"><strong>Желаемая должность:</strong> ${r.position}</div>
+      <div class="admin-row"><strong>Город:</strong> ${r.city}</div>
+      <div class="admin-row"><strong>Email:</strong> ${r.email || "не указан"}</div>
+      <div class="admin-row"><strong>Телефон:</strong> ${r.phone || "не указан"}</div>
+      <div class="admin-row"><strong>Опыт:</strong> ${r.experience || "не указан"}</div>
+      <div class="admin-row"><strong>Навыки:</strong> ${r.skills || "не указаны"}</div>
+      <div class="admin-row"><strong>О себе:</strong> ${r.about}</div>
+      <div class="admin-status ${stClass}">Статус: ${stText}</div>
+      <div class="admin-actions">
+        <button class="btn-approve" ${r.status !== "pending" ? "disabled" : ""} onclick="reviewResume(${i}, true)">Одобрить</button>
+        <button class="btn-reject" ${r.status !== "pending" ? "disabled" : ""} onclick="reviewResume(${i}, false)">Отклонить</button>
+        <button class="btn-delete" onclick="returnResumeToModeration(${i})">Удалить</button>
+      </div>
+    `;
+    (r.status === "approved" ? approved : pending).appendChild(card);
+  });
+}
+
+function renderAdminLog(){
+  const box = document.getElementById("adminLogList");
+  if (!box) return;
+  if (!adminLog.length){
+    box.innerHTML = "<p class='empty-state'>Журнал пуст.</p>";
+    return;
+  }
+  box.innerHTML = adminLog.map(item => `
+    <div class="log-item">
+      <div class="log-action">${item.action}</div>
+      <div class="log-details">${item.details}</div>
+      <div class="log-time">${item.time}</div>
+    </div>
+  `).join("");
+}
+
+function renderEmployerVacancies(){
+  const box = document.getElementById("employerVacanciesList");
+  if (!box) return;
+  box.innerHTML = "";
+  const my = vacancies.filter(v => v.employerEmail === currentUser);
+  if (!my.length){
+    box.innerHTML = "<p class='empty-state'>У вас пока нет вакансий.</p>";
+    return;
+  }
+  my.forEach(v => {
+    const idx = vacancies.indexOf(v);
+    const stText = v.status === "approved" ? "Одобрено" : v.status === "rejected" ? "Отклонено" : "На модерации";
+    const stClass = v.status === "approved" ? "approved" : v.status === "rejected" ? "rejected" : "pending";
+    const card = document.createElement("div");
+    card.className = "admin-card";
+    card.innerHTML = `
+      <h4>${v.title}</h4>
+      <div class="admin-row"><strong>Компания:</strong> ${v.company}</div>
+      <div class="admin-row"><strong>Город:</strong> ${v.criteria.city}</div>
+      <div class="admin-row"><strong>Зарплата:</strong> ${v.salary}</div>
+      <div class="admin-row"><strong>Описание:</strong> ${v.desc}</div>
+      <div class="admin-status ${stClass}">Статус: ${stText}</div>
+      <div class="admin-actions">
+        <button class="btn-delete" onclick="deleteOwnVacancy(${idx})">Удалить</button>
+      </div>
+    `;
+    box.appendChild(card);
+  });
+}
+
+function refreshAdminPanel(){
+  renderAdminVacancies();
+  renderAdminResumes();
+  renderAdminLog();
+}
+function startAdminAutoRefresh(){
+  stopAdminAutoRefresh();
+  adminTimer = setInterval(refreshAdminPanel, 2000);
+}
+function stopAdminAutoRefresh(){
+  if (adminTimer){ clearInterval(adminTimer); adminTimer = null; }
+}
+
+function updateBellCount(){
+  const bell = document.getElementById("bellCount");
+  if (!bell) return;
+  const c = notificationsFor(currentUser).length;
+  if (c > 0){ bell.textContent = c; bell.classList.add("show"); }
+  else bell.classList.remove("show");
+}
+
+function renderNotifications(){
+  const box = document.getElementById("notificationsContent");
+  const list = notificationsFor(currentUser);
+  if (!list.length){
+    box.innerHTML = "<p class='empty-state'>Уведомлений пока нет.</p>";
+    return;
+  }
+  box.innerHTML = list.map(n => `
+    <div class="notification-item" ${n.resume ? `onclick="openNotificationResume('${n.to}','${n.time}')"` : ""}>
+      ${isAdmin ? `<div class="notification-to">Кому: ${n.to || "—"} · ${n.type || ""}</div>` : ""}
+      <div class="notification-text">${n.text}</div>
+      <div class="notification-time">${n.time}</div>
+    </div>
+  `).join("");
+}
+
+function openNotificationResume(to, time){
+  const n = notifications.find(x => x.to === to && x.time === time && x.resume);
+  if (!n || !n.resume) return;
+  const r = n.resume;
+  document.getElementById("profileResumeContent").innerHTML = `
+    <div class="resume-card">
+      <h4>${r.name}</h4>
+      <div class="resume-row"><strong>Желаемая должность:</strong> ${r.position}</div>
+      <div class="resume-row"><strong>Город:</strong> ${r.city}</div>
+      <div class="resume-row"><strong>Email:</strong> ${r.email}</div>
+      <div class="resume-row"><strong>Телефон:</strong> ${maskPhone(r.phone)}</div>
+      <div class="resume-row"><strong>О себе:</strong> ${r.about}</div>
+    </div>
+  `;
+  closeModal("notificationsModal");
+  openModal("profileModal");
+}
+
+document.getElementById("searchInput").addEventListener("keypress", function(e){
+  if (e.key === "Enter") filterVacancies();
+});
+
+function openModal(id){
+  if (id === "adminModal"){ refreshAdminPanel(); startAdminAutoRefresh(); }
+  if (id === "profileModal") renderProfileResume();
+  if (id === "notificationsModal") renderNotifications();
+  if (id === "employerVacanciesModal") renderEmployerVacancies();
+  document.getElementById(id).classList.add("active");
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal(id){
+  document.getElementById(id).classList.remove("active");
+  document.body.style.overflow = "";
+  if (id === "adminModal") stopAdminAutoRefresh();
+}
+
+document.querySelectorAll(".modal-overlay").forEach(overlay => {
+  overlay.addEventListener("click", function(e){
+    if (e.target === overlay){
+      overlay.classList.remove("active");
+      document.body.style.overflow = "";
+      if (overlay.id === "adminModal") stopAdminAutoRefresh();
+    }
+  });
+});
+
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape"){
+    document.querySelectorAll(".modal-overlay.active").forEach(overlay => {
+      overlay.classList.remove("active");
+      if (overlay.id === "adminModal") stopAdminAutoRefresh();
+    });
+    document.body.style.overflow = "";
+  }
+});
+
+function handleLogin(event){
+  event.preventDefault();
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  closeModal("loginModal");
+  if (credentials[email] && credentials[email] !== password){
+    showToast("Неверный пароль для " + email);
+    return;
+  }
+  credentials[email] = password;
+  currentUser = email;
+  if (email === "tinworkdef@gmail.com" && password === "1111"){
+    isAdmin = true; isEmployer = false;
+    showToast("Вы вошли как администратор!");
+    updateHeaderNav("admin");
+    pushAdminLog("Вход администратора", `Администратор ${email} вошёл в систему`);
+  } else {
+    isAdmin = false; isEmployer = false;
+    showToast("Вы успешно вошли в аккаунт!");
+    updateHeaderNav("user");
+    pushAdminLog("Вход пользователя", `Пользователь ${email} вошёл в систему`);
+  }
+  savedResume = resumesByUser[currentUser] || null;
+  saveState();
+  updateBellCount();
+}
+
+function handleEmployerLogin(event){
+  event.preventDefault();
+  const company = document.getElementById("employerCompany").value;
+  const email = document.getElementById("employerEmail").value.trim();
+  const password = document.getElementById("employerPassword").value;
+  closeModal("employerLoginModal");
+  if (credentials[email] && credentials[email] !== password){
+    showToast("Неверный пароль для " + email);
+    return;
+  }
+  credentials[email] = password;
+  currentUser = email;
+  isEmployer = true; isAdmin = false;
+  currentEmployerCompany = company;
+  showToast("Компания подтверждена!");
+  updateHeaderNav("employer");
+  pushAdminLog("Вход работодателя", `Работодатель ${company} (${email}) вошёл в систему`);
+  saveState();
+  updateBellCount();
+}
+
+function handleVacancyCreate(event){
+  event.preventDefault();
+  const title = document.getElementById("vacancyTitle").value;
+  const company = document.getElementById("vacancyCompany").value;
+  const salary = document.getElementById("vacancySalary").value;
+  const city = document.getElementById("vacancyCity").value;
+  const desc = document.getElementById("vacancyDesc").value;
+  const cName = document.getElementById("vacancyContactName").value;
+  const cEmail = document.getElementById("vacancyContactEmail").value;
+  const cPhone = document.getElementById("vacancyContactPhone").value;
+  const v = {
+    title,
+    salary: salary ? salary + " ₽" : "з/п не указана",
+    company,
+    desc,
+    tags: [city],
+    criteria: { remote: false, noExp: false, fullTime: true, flexible: false, city },
+    employer: { name: cName, position: "Работодатель", email: cEmail, phone: cPhone, address: "не указан", site: "не указан" },
+    employerEmail: currentUser,
+    status: "pending"
+  };
+  vacancies.push(v);
+  if (currentUser){
+    if (!vacanciesByEmployer[currentUser]) vacanciesByEmployer[currentUser] = [];
+    vacanciesByEmployer[currentUser].push(title);
+  }
+  pushAdminLog("Создана вакансия", `«${title}» от ${company} (${currentUser || "гость"}) — отправлена на модерацию`);
+  if (currentUser) pushNotification(currentUser, "vacancyCreated", `Ваша вакансия «${title}» отправлена на модерацию.`, {});
+  saveState();
+  closeModal("vacancyCreateModal");
+  showToast("Вакансия отправлена на модерацию!");
+  filterVacancies();
+  if (isAdmin) refreshAdminPanel();
+  if (isEmployer) renderEmployerVacancies();
+  updateBellCount();
+}
+
+function handleResume(event){
+  event.preventDefault();
+  const r = {
+    name: document.getElementById("resumeName").value,
+    position: document.getElementById("resumePosition").value,
+    salary: document.getElementById("resumeSalary").value,
+    city: document.getElementById("resumeCity").value,
+    email: document.getElementById("resumeEmail").value,
+    phone: document.getElementById("resumePhone").value,
+    about: document.getElementById("resumeAbout").value,
+    ownerEmail: currentUser || document.getElementById("resumeEmail").value,
+    status: "pending"
+  };
+  savedResume = r;
+  if (currentUser) resumesByUser[currentUser] = r;
+  const idx = resumes.findIndex(x => x.email === r.email && x.name === r.name);
+  if (idx >= 0) resumes[idx] = r;
+  else resumes.push(r);
+  pushAdminLog("Создано резюме", `Резюме ${r.name} (${r.email}) отправлено на модерацию`);
+  if (currentUser) pushNotification(currentUser, "resumeCreated", `Ваше резюме отправлено на модерацию.`, {});
+  saveState();
+  closeModal("resumeModal");
+  showToast("Резюме отправлено на модерацию!");
+  updateHeaderNav(isAdmin ? "admin" : (currentUser ? "user" : "guest"));
+  if (isAdmin) refreshAdminPanel();
+  updateBellCount();
+}
+
+function updateHeaderNav(mode){
+  const nav = document.getElementById("headerNav");
+  if (mode === "admin"){
+    nav.innerHTML = `
+      <span class="bell" onclick="openModal('notificationsModal')">🔔<span class="bell-count" id="bellCount"></span></span>
+      <a onclick="openModal('adminModal')">Админ-панель</a>
+      <a onclick="logout()">Выйти</a>
+    `;
+  } else if (mode === "employer"){
+    nav.innerHTML = `
+      <span class="bell" onclick="openModal('notificationsModal')">🔔<span class="bell-count" id="bellCount"></span></span>
+      <a onclick="openModal('vacancyCreateModal')">Разместить вакансию</a>
+      <a onclick="openModal('employerVacanciesModal')">Мои вакансии</a>
+      <a onclick="logout()">Выйти</a>
+    `;
+  } else if (mode === "user"){
+    nav.innerHTML = `
+      <span class="bell" onclick="openModal('notificationsModal')">🔔<span class="bell-count" id="bellCount"></span></span>
+      <a onclick="openModal('resumeModal')">Создать резюме</a>
+      <a onclick="openModal('profileModal')">Мои резюме</a>
+      <a onclick="logout()">Выйти</a>
+    `;
+  } else {
+    nav.innerHTML = `<a onclick="openModal('loginModal')">Войти</a>`;
+  }
+  updateBellCount();
+}
+
+function logout(){
+  if (currentUser) pushAdminLog("Выход", `Пользователь ${currentUser} вышел из системы`);
+  currentUser = null; isAdmin = false; isEmployer = false;
+  savedResume = null;
+  currentEmployerCompany = "";
+  saveState();
+  showToast("Вы вышли из аккаунта");
+  updateHeaderNav("guest");
+}
+
+function switchAdminTab(tabEl, sectionId){
+  document.querySelectorAll(".admin-tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".admin-section").forEach(s => s.classList.remove("active"));
+  tabEl.classList.add("active");
+  document.getElementById(sectionId).classList.add("active");
+}
+
+function reviewVacancy(index, approved){
+  const v = vacancies[index];
+  if (!v) return;
+  v.status = approved ? "approved" : "rejected";
+  pushAdminLog(approved ? "Одобрена вакансия" : "Отклонена вакансия", `«${v.title}» (${v.company})`);
+  if (v.employerEmail){
+    pushNotification(v.employerEmail, approved ? "vacancyApproved" : "vacancyRejected",
+      approved ? `Ваша вакансия «${v.title}» одобрена администратором.` : `Ваша вакансия «${v.title}» отклонена администратором.`, {});
+  }
+  saveState();
+  showToast(approved ? "Вакансия одобрена" : "Вакансия отклонена");
+  refreshAdminPanel();
+  filterVacancies();
+  if (isEmployer) renderEmployerVacancies();
+  updateBellCount();
+}
+
+function returnVacancyToModeration(index){
+  const v = vacancies[index];
+  if (!v) return;
+  v.status = "pending";
+  pushAdminLog("Возврат вакансии на модерацию", `«${v.title}» (${v.company}) — статус сброшен на «На модерации»`);
+  if (v.employerEmail){
+    pushNotification(v.employerEmail, "vacancyModeration", `Ваша вакансия «${v.title}» возвращена на модерацию администратором.`, {});
+  }
+  saveState();
+  showToast("Вакансия возвращена на модерацию");
+  refreshAdminPanel();
+  filterVacancies();
+  if (isEmployer) renderEmployerVacancies();
+  updateBellCount();
+}
+
+function deleteOwnVacancy(index){
+  const v = vacancies[index];
+  if (!v) return;
+  if (!confirm("Удалить вакансию «" + v.title + "» навсегда?")) return;
+  vacancies.splice(index, 1);
+  if (v.employerEmail && vacanciesByEmployer[v.employerEmail]){
+    vacanciesByEmployer[v.employerEmail] = vacanciesByEmployer[v.employerEmail].filter(t => t !== v.title);
+  }
+  pushAdminLog("Удалена вакансия работодателем", `«${v.title}» (${v.company})`);
+  saveState();
+  showToast("Вакансия удалена");
+  refreshAdminPanel();
+  filterVacancies();
+  if (isEmployer) renderEmployerVacancies();
+}
+
+function reviewResume(index, approved){
+  const all = resumes.slice();
+  if (savedResume && !resumes.some(r => r.email === savedResume.email && r.name === savedResume.name)) all.push(savedResume);
+  const r = all[index];
+  if (!r) return;
+  r.status = approved ? "approved" : "rejected";
+  const i1 = resumes.findIndex(x => x.email === r.email && x.name === r.name);
+  if (i1 >= 0) resumes[i1].status = r.status;
+  if (savedResume && savedResume.email === r.email && savedResume.name === r.name) savedResume.status = r.status;
+  Object.keys(resumesByUser).forEach(k => {
+    const rr = resumesByUser[k];
+    if (rr && rr.email === r.email && rr.name === r.name) rr.status = r.status;
+  });
+  pushAdminLog(approved ? "Одобрено резюме" : "Отклонено резюме", `${r.name} (${r.email})`);
+  if (r.ownerEmail){
+    pushNotification(r.ownerEmail, approved ? "resumeApproved" : "resumeRejected",
+      approved ? "Ваше резюме одобрено администратором." : "Ваше резюме отклонено администратором.", {});
+  }
+  saveState();
+  showToast(approved ? "Анкета одобрена" : "Анкета отклонена");
+  refreshAdminPanel();
+  updateBellCount();
+}
+
+function returnResumeToModeration(index){
+  const all = resumes.slice();
+  if (savedResume && !resumes.some(r => r.email === savedResume.email && r.name === savedResume.name)) all.push(savedResume);
+  const r = all[index];
+  if (!r) return;
+  r.status = "pending";
+  const i1 = resumes.findIndex(x => x.email === r.email && x.name === r.name);
+  if (i1 >= 0) resumes[i1].status = "pending";
+  if (savedResume && savedResume.email === r.email && savedResume.name === r.name) savedResume.status = "pending";
+  Object.keys(resumesByUser).forEach(k => {
+    const rr = resumesByUser[k];
+    if (rr && rr.email === r.email && rr.name === r.name) rr.status = "pending";
+  });
+  pushAdminLog("Возврат резюме на модерацию", `${r.name} (${r.email}) — статус сброшен на «На модерации»`);
+  if (r.ownerEmail) pushNotification(r.ownerEmail, "resumeModeration", "Ваше резюме возвращено на модерацию администратором.", {});
+  saveState();
+  showToast("Анкета возвращена на модерацию");
+  refreshAdminPanel();
+  updateBellCount();
+}
+
+function showToast(message){
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(window.toastTimeout);
+  window.toastTimeout = setTimeout(() => toast.classList.remove("show"), 3000);
+}
+
+function restoreSession(){
+  if (isAdmin) updateHeaderNav("admin");
+  else if (isEmployer) updateHeaderNav("employer");
+  else if (currentUser) updateHeaderNav("user");
+  else updateHeaderNav("guest");
+}
+
+loadState();
+restoreSession();
+filterVacancies();
+</script>
+</body>
+</html>
